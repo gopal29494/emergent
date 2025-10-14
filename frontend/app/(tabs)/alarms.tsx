@@ -7,9 +7,9 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
-import { NotificationManager } from '../../lib/notificationManager';
+import { NotificationManager } from '@/lib/notificationManager';
 import { format } from 'date-fns';
 
 interface ScheduledAlarm {
