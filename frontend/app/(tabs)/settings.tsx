@@ -9,11 +9,11 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import Constants from 'expo-constants';
-import { UserPreferences } from '../../lib/types';
+import { UserPreferences } from '@/lib/types';
 
 export default function SettingsScreen() {
   const { user, signOut } = useAuth();
