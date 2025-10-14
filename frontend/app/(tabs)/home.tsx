@@ -10,12 +10,12 @@ import {
   Alert,
   Switch,
 } from 'react-native';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import Constants from 'expo-constants';
-import { CalendarEvent, UserPreferences } from '../../lib/types';
-import { NotificationManager } from '../../lib/notificationManager';
+import { CalendarEvent, UserPreferences } from '@/lib/types';
+import { NotificationManager } from '@/lib/notificationManager';
 import { format, parseISO } from 'date-fns';
 
 export default function HomeScreen() {
