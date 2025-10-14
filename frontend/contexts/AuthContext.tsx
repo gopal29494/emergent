@@ -28,6 +28,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
     scopes: ['https://www.googleapis.com/auth/calendar.readonly', 'profile', 'email'],
+    redirectUri: 'https://auth.expo.io/@anonymous/auto-calendar-alarm',
   });
 
   useEffect(() => {
