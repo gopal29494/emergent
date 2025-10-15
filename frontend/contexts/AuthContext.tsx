@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { User } from '../lib/types';
+import { Platform } from 'react-native';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -23,12 +24,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const backendUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
+  // Get proper redirect URI based on platform
+  const getRedirectUri = () => {
+    if (Platform.OS === 'web') {
+      return 'https://nevermiss.preview.emergentagent.com';
+    }
+    return 'https://auth.expo.io/@anonymous/auto-calendar-alarm';
+  };
+
   const [request, response, promptAsync] = Google.useAuthRequest({
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
     scopes: ['https://www.googleapis.com/auth/calendar.readonly', 'profile', 'email'],
-    redirectUri: 'https://auth.expo.io/@anonymous/auto-calendar-alarm',
+    redirectUri: getRedirectUri(),
   });
 
   useEffect(() => {
@@ -39,6 +48,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (response?.type === 'success') {
       const { authentication } = response;
       handleGoogleLogin(authentication?.accessToken || '');
+    } else if (response?.type === 'error') {
+      console.error('Google OAuth error:', response.error);
+      alert('Login failed. Please check your Google OAuth configuration.');
     }
   }, [response]);
 
@@ -87,6 +99,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(userData);
     } catch (error) {
       console.error('Login error:', error);
+      alert('Login failed. Please try again.');
     }
   };
 
@@ -95,6 +108,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await promptAsync();
     } catch (error) {
       console.error('Sign in error:', error);
+      alert('Sign in failed. Please try again.');
     }
   };
 
