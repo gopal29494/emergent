@@ -1,53 +1,84 @@
 # 🚀 Auto Calendar Alarm - Complete Setup Guide
 
-## 📋 Table of Contents
-1. [Google OAuth Configuration](#google-oauth-configuration)
-2. [Supabase Database Setup](#supabase-database-setup)
-3. [Testing the App](#testing-the-app)
-4. [Troubleshooting](#troubleshooting)
+## ⚠️ CRITICAL: Google OAuth Setup (Fix "Something went wrong" error)
+
+### Why You're Getting Errors:
+- **"Something went wrong trying to finish signing in"** = Wrong redirect URIs
+- **"Access blocked / Unauthorized"** = OAuth credentials not configured properly
 
 ---
 
-## 🔐 Google OAuth Configuration
+## 🔐 **STEP-BY-STEP: Configure Google OAuth**
 
-### Step 1: Add Redirect URIs
+### **Step 1: Create New OAuth 2.0 Web Client**
 
-The error "accounts.google.com refused to connect" happens because the redirect URIs are not configured in Google Cloud Console.
+1. Go to: https://console.cloud.google.com/
+2. Select your project (or create one)
+3. Click **"APIs & Services"** → **"Credentials"**
+4. Click **"+ CREATE CREDENTIALS"** → **"OAuth client ID"**
+5. Application type: **"Web application"**
+6. Name: **"Auto Calendar Alarm - Web"**
 
-**Go to:** [Google Cloud Console](https://console.cloud.google.com/)
+### **Step 2: Add ALL 4 Redirect URIs**
 
-1. Select your project
-2. Navigate to: **APIs & Services** → **Credentials**
-3. Click on your **Web application** OAuth 2.0 Client ID
-4. Scroll to **Authorized redirect URIs**
-5. Click **+ ADD URI** and add these URLs one by one:
+In the **"Authorized redirect URIs"** section, click **"+ ADD URI"** and add these **EXACTLY** (one by one):
 
 ```
 https://auth.expo.io/@anonymous/auto-calendar-alarm
-http://localhost:19006
+```
+
+```
 https://nevermiss.preview.emergentagent.com
 ```
 
-6. Click **SAVE** at the bottom
+```
+http://localhost:19006
+```
 
-### Your OAuth Client IDs (Already Configured):
-- **Android:** `307789054325-85p4g1utvc3b51jgt50oim76bo2h7rae.apps.googleusercontent.com`
-- **iOS:** `307789054325-pkciq9k9cvap9v6mes2asfiu0rd203kj.apps.googleusercontent.com`
-- **Web:** `307789054325-07lnu8jnuceqlid10tfsv80a52vcitth.apps.googleusercontent.com`
+```
+exp://localhost:19000
+```
+
+7. Click **"CREATE"**
+8. **IMPORTANT:** Copy the **Client ID** and **Client Secret** shown
+
+### **Step 3: Update Your App**
+
+You need to provide me with your new credentials:
+- **Web Client ID:** (starts with numbers, ends in `.apps.googleusercontent.com`)
+- **Web Client Secret:** (starts with `GOCSPX-`)
+
+I'll update the app configuration with these.
+
+---
+
+## ✅ **What Each Redirect URI Does:**
+
+1. **`https://auth.expo.io/@anonymous/auto-calendar-alarm`**
+   - For mobile devices (Expo Go app)
+   - Most important for Android/iOS testing
+
+2. **`https://nevermiss.preview.emergentagent.com`**
+   - For web preview
+   - Makes browser testing work
+
+3. **`http://localhost:19006`**
+   - For local development
+   - Web browser testing
+
+4. **`exp://localhost:19000`**
+   - For Expo development server
+   - Mobile deep linking
 
 ---
 
 ## 🗄️ Supabase Database Setup
 
-### Step 1: Open Supabase Dashboard
+### Go to: https://rqnaguhatmzzpfxbysec.supabase.co
 
-Go to: https://rqnaguhatmzzpfxbysec.supabase.co
-
-### Step 2: Run SQL Script
-
-1. Click **"SQL Editor"** in the left sidebar
+1. Click **"SQL Editor"** in left sidebar
 2. Click **"New Query"**
-3. **Copy and paste** this SQL script:
+3. **Copy and paste** this SQL:
 
 ```sql
 -- Users table
@@ -85,118 +116,109 @@ CREATE TABLE IF NOT EXISTS alarm_settings (
     UNIQUE(user_id, event_id)
 );
 
--- Create indexes for better performance
+-- Create indexes
 CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);
 CREATE INDEX IF NOT EXISTS idx_preferences_user_id ON preferences(user_id);
 CREATE INDEX IF NOT EXISTS idx_alarm_settings_user_id ON alarm_settings(user_id);
 CREATE INDEX IF NOT EXISTS idx_alarm_settings_event_id ON alarm_settings(event_id);
 ```
 
-4. Click the green **"Run"** button (or press Ctrl/Cmd + Enter)
-5. You should see: **"Success. No rows returned"**
-
-### Step 3: Verify Tables
-
-1. Click **"Table Editor"** in the left sidebar
-2. You should see 3 new tables:
-   - `users`
-   - `preferences`
-   - `alarm_settings`
-
-✅ **Database setup complete!**
+4. Click **"RUN"** (green button)
+5. Verify in **"Table Editor"** that 3 tables were created
 
 ---
 
-## 🧪 Testing the App
+## 🧪 **Testing Options**
 
-### Option 1: Test Backend (Quick Check)
+### ✅ **Option 1: Backend Test (No Login Required)**
 
-Open your browser and visit:
-- Health Check: https://nevermiss.preview.emergentagent.com/api/health
-- API Info: https://nevermiss.preview.emergentagent.com/api/
+Open these URLs in browser:
+- https://nevermiss.preview.emergentagent.com/api/health
+- https://nevermiss.preview.emergentagent.com/api/
 
-You should see JSON responses.
+Should see JSON responses = Backend is working! ✅
 
-### Option 2: Demo Mode (No OAuth Required)
+### ✅ **Option 2: Demo Mode (No OAuth)**
 
-Navigate to the demo page to test backend connectivity:
-- **URL:** `https://nevermiss.preview.emergentagent.com/demo`
+- Navigate to: https://nevermiss.preview.emergentagent.com/demo
+- Test backend without Google sign-in
 
-This lets you test the backend without Google sign-in.
+### ✅ **Option 3: Physical Device (RECOMMENDED)**
 
-### Option 3: Test on Physical Device (Recommended)
+**Why?** Google OAuth works BEST on real devices!
 
-Google OAuth works best on physical devices:
+1. **Download Expo Go:**
+   - iOS: https://apps.apple.com/app/expo-go/id982107779
+   - Android: https://play.google.com/store/apps/details?id=host.exp.exponent
 
-1. **Download Expo Go app:**
-   - iOS: [App Store](https://apps.apple.com/app/expo-go/id982107779)
-   - Android: [Play Store](https://play.google.com/store/apps/details?id=host.exp.exponent)
+2. **Scan QR code** from your Expo dev server
+3. **Sign in with Google** → Should work perfectly!
 
-2. **Scan the QR code** from the Expo Metro bundler
-3. **Sign in with Google** - should work on device!
+### ✅ **Option 4: Web Preview**
 
-### Option 4: Web Preview (Limited OAuth)
-
-- Open: https://nevermiss.preview.emergentagent.com
-- OAuth may have restrictions in web browsers
-- Use physical device for full experience
+- https://nevermiss.preview.emergentagent.com
+- After adding redirect URIs, this should work
 
 ---
 
-## 🔧 Troubleshooting
+## 🔧 **Troubleshooting**
 
-### Issue: "accounts.google.com refused to connect"
-**Solution:** Add the redirect URIs to Google Cloud Console (see Step 1 above)
+### ❌ "Something went wrong trying to finish signing in"
+**Fix:** You haven't added all 4 redirect URIs yet. Go back to Step 2.
 
-### Issue: "Failed to fetch calendar events"
-**Possible causes:**
-1. Supabase tables not created → Run SQL script
-2. Invalid access token → Sign out and sign in again
-3. Calendar API not enabled → Enable in Google Cloud Console
+### ❌ "Access blocked / Unauthorized"
+**Fix:** 
+1. Check that Calendar API is enabled in Google Console
+2. Verify redirect URIs are saved (click "SAVE" button!)
+3. Use new Web Client ID in app
 
-### Issue: Notifications not working
-**Solution:** 
-- Notifications only work on physical devices (not web or simulators)
-- Ensure you granted notification permissions when prompted
+### ❌ "Failed to fetch calendar events"
+**Fix:**
+1. Run Supabase SQL script
+2. Sign out and sign in again
+3. Check backend: https://nevermiss.preview.emergentagent.com/api/health
 
-### Issue: App won't load
-**Solution:**
-1. Check if backend is running: `https://nevermiss.preview.emergentagent.com/api/health`
-2. Clear Metro bundler cache and restart
-3. Try opening in Expo Go on a physical device
-
----
-
-## 📱 App Features
-
-Once everything is set up:
-
-1. **Sign in with Google** → Access your calendar
-2. **Home Tab** → View upcoming meetings, toggle alarms
-3. **Alarms Tab** → See all scheduled alarms
-4. **Settings Tab** → Customize reminder times (5/10/15/30 min), sound, vibration
-5. **Auto-sync** → Calendar refreshes every 15 minutes
-6. **AI Summaries** → Meeting titles summarized by GPT-4o-mini
+### ❌ Preview doesn't load
+**Fix:**
+1. Check backend health endpoint
+2. Clear browser cache
+3. Try demo mode first
 
 ---
 
-## 🎯 Next Steps
+## 📋 **Setup Checklist**
 
-1. ✅ Complete Google OAuth redirect URI setup
-2. ✅ Run Supabase SQL script
-3. ✅ Test on physical device with Expo Go
-4. ✅ Sign in with your Google account
-5. ✅ Enable alarms for your meetings!
+- [ ] Create new OAuth 2.0 Web Client in Google Console
+- [ ] Add all 4 redirect URIs
+- [ ] Enable Google Calendar API
+- [ ] Provide new Client ID & Secret to update app
+- [ ] Run Supabase SQL script
+- [ ] Test backend health endpoint
+- [ ] Try demo mode
+- [ ] Test on physical device with Expo Go
 
 ---
 
-## 📞 Need Help?
+## 📞 **Need Your New Credentials**
 
-If you encounter any issues:
-1. Check the troubleshooting section above
-2. Verify all setup steps were completed
-3. Test the demo mode first: `/demo`
-4. Check backend health: `/api/health`
+Once you complete Google OAuth setup, provide:
+1. **New Web Client ID**
+2. **New Web Client Secret**
 
-**Backend API:** https://nevermiss.preview.emergentagent.com/api/
-**Frontend:** https://nevermiss.preview.emergentagent.com
+I'll update the app immediately!
+
+---
+
+## 🎯 **Expected URLs in Google Console**
+
+Your OAuth screen should look like this:
+
+**Authorized redirect URIs:**
+✅ `https://auth.expo.io/@anonymous/auto-calendar-alarm`
+✅ `https://nevermiss.preview.emergentagent.com`
+✅ `http://localhost:19006`
+✅ `exp://localhost:19000`
+
+**Authorized JavaScript origins:** (Optional, but helpful)
+✅ `https://nevermiss.preview.emergentagent.com`
+✅ `http://localhost:19006`
