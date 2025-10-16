@@ -6,6 +6,7 @@ import axios from 'axios';
 import Constants from 'expo-constants';
 import { User } from '../lib/types';
 import { Platform } from 'react-native';
+import * as AuthSession from 'expo-auth-session';
 
 // Only complete auth session on native platforms
 if (Platform.OS !== 'web') {
@@ -27,10 +28,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const backendUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
+  // Create proper redirect URI
+  const redirectUri = Platform.OS === 'web' 
+    ? 'https://nevermiss.preview.emergentagent.com'
+    : AuthSession.makeRedirectUri({
+        scheme: 'autocalendaralarm',
+        path: 'auth'
+      });
+
   const config = {
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    redirectUri: redirectUri,
   };
 
   const [request, response, promptAsync] = Google.useAuthRequest(config);
@@ -103,6 +113,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithGoogle = async () => {
     try {
+      if (Platform.OS === 'web') {
+        // For web, show warning
+        alert('⚠️ Google OAuth on web has limitations. For best experience, use Expo Go app on your mobile device!\n\nDownload Expo Go and scan the QR code to test on your phone.');
+      }
       const result = await promptAsync();
       if (result.type === 'dismiss' || result.type === 'cancel') {
         console.log('User cancelled login');
