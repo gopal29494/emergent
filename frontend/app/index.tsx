@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Image,
   StatusBar,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
@@ -61,6 +61,16 @@ export default function WelcomeScreen() {
             <Text style={styles.featureText}>Customizable alarm times</Text>
           </View>
         </View>
+
+        {/* Web OAuth Warning */}
+        {Platform.OS === 'web' && (
+          <View style={styles.warningBox}>
+            <Ionicons name="information-circle" size={20} color="#f59e0b" />
+            <Text style={styles.warningText}>
+              For best experience, use Expo Go app on mobile device
+            </Text>
+          </View>
+        )}
 
         {/* Continue Button */}
         <TouchableOpacity
@@ -125,7 +135,7 @@ const styles = StyleSheet.create({
   },
   featuresContainer: {
     width: '100%',
-    marginBottom: 48,
+    marginBottom: 32,
   },
   featureItem: {
     flexDirection: 'row',
@@ -136,6 +146,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#cbd5e1',
     marginLeft: 16,
+  },
+  warningBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#422006',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#78350f',
+  },
+  warningText: {
+    fontSize: 13,
+    color: '#fbbf24',
+    marginLeft: 8,
+    flex: 1,
   },
   button: {
     width: '100%',
