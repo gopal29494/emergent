@@ -177,6 +177,18 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     flex: 1,
   },
+  demoButton: {
+    width: '100%',
+    backgroundColor: '#8b5cf6',
+    borderRadius: 12,
+    paddingVertical: 16,
+    marginBottom: 12,
+    shadowColor: '#8b5cf6',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
   button: {
     width: '100%',
     backgroundColor: '#6366f1',
