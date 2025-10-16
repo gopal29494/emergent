@@ -65,11 +65,25 @@ export default function WelcomeScreen() {
         {/* Web OAuth Warning */}
         {Platform.OS === 'web' && (
           <View style={styles.warningBox}>
-            <Ionicons name="information-circle" size={20} color="#f59e0b" />
+            <Ionicons name="warning" size={20} color="#f59e0b" />
             <Text style={styles.warningText}>
-              For best experience, use Expo Go app on mobile device
+              Google OAuth is blocked in web preview. Use Demo Mode or test on mobile device.
             </Text>
           </View>
+        )}
+
+        {/* Demo Mode Button (Web Only) */}
+        {Platform.OS === 'web' && (
+          <TouchableOpacity
+            style={styles.demoButton}
+            onPress={() => router.push('/demo-login')}
+            activeOpacity={0.8}
+          >
+            <View style={styles.buttonContent}>
+              <Ionicons name="flask" size={24} color="#fff" />
+              <Text style={styles.buttonText}>Try Demo Mode</Text>
+            </View>
+          </TouchableOpacity>
         )}
 
         {/* Continue Button */}
