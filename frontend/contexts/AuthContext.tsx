@@ -7,7 +7,10 @@ import Constants from 'expo-constants';
 import { User } from '../lib/types';
 import { Platform } from 'react-native';
 
-WebBrowser.maybeCompleteAuthSession();
+// Only complete auth session on native platforms
+if (Platform.OS !== 'web') {
+  WebBrowser.maybeCompleteAuthSession();
+}
 
 interface AuthContextType {
   user: User | null;
