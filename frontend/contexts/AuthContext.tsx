@@ -27,20 +27,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const backendUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
-  // Get proper redirect URI based on platform
-  const getRedirectUri = () => {
-    if (Platform.OS === 'web') {
-      return 'https://nevermiss.preview.emergentagent.com';
-    }
-    return 'https://auth.expo.io/@anonymous/auto-calendar-alarm';
-  };
-
   const [request, response, promptAsync] = Google.useAuthRequest({
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
     scopes: ['https://www.googleapis.com/auth/calendar.readonly', 'profile', 'email'],
-    redirectUri: getRedirectUri(),
   });
 
   useEffect(() => {
@@ -50,10 +41,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (response?.type === 'success') {
       const { authentication } = response;
-      handleGoogleLogin(authentication?.accessToken || '');
+      if (authentication?.accessToken) {
+        handleGoogleLogin(authentication.accessToken);
+      }
     } else if (response?.type === 'error') {
       console.error('Google OAuth error:', response.error);
-      alert('Login failed. Please check your Google OAuth configuration.');
+      alert('Login failed: ' + (response.error?.message || 'Unknown error'));
     }
   }, [response]);
 
@@ -100,18 +93,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       await AsyncStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Login error:', error);
-      alert('Login failed. Please try again.');
+      const errorMsg = error.response?.data?.detail || error.message || 'Login failed';
+      alert('Login failed: ' + errorMsg);
     }
   };
 
   const signInWithGoogle = async () => {
     try {
-      await promptAsync();
-    } catch (error) {
+      if (Platform.OS === 'web') {
+        // For web, use popup mode
+        await promptAsync({ useProxy: false, showInRecents: true });
+      } else {
+        // For native, use default behavior
+        await promptAsync();
+      }
+    } catch (error: any) {
       console.error('Sign in error:', error);
-      alert('Sign in failed. Please try again.');
+      alert('Sign in failed: ' + (error.message || 'Unknown error'));
     }
   };
 
