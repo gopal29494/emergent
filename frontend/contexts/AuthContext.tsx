@@ -27,12 +27,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const backendUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
-  const [request, response, promptAsync] = Google.useAuthRequest({
+  const config = {
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-    scopes: ['https://www.googleapis.com/auth/calendar.readonly', 'profile', 'email'],
-  });
+  };
+
+  const [request, response, promptAsync] = Google.useAuthRequest(config);
 
   useEffect(() => {
     loadUser();
@@ -102,12 +103,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithGoogle = async () => {
     try {
-      if (Platform.OS === 'web') {
-        // For web, use popup mode
-        await promptAsync({ useProxy: false, showInRecents: true });
-      } else {
-        // For native, use default behavior
-        await promptAsync();
+      const result = await promptAsync();
+      if (result.type === 'dismiss' || result.type === 'cancel') {
+        console.log('User cancelled login');
       }
     } catch (error: any) {
       console.error('Sign in error:', error);
